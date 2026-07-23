@@ -109,30 +109,21 @@ function AdminTabs() {
   );
 }
 
-function MainNavigator() {
+/** Returns the root-level tab component for the logged-in user's role */
+function MainScreen() {
   const { user } = useAuth();
 
-  return (
-    <RootStack.Navigator>
-      {user?.role === 'HAULER' && (
-        <RootStack.Screen name="Main" component={HaulerTabs} options={{ headerShown: false }} />
-      )}
-      {user?.role === 'EQUIPMENT_OWNER' && (
-        <RootStack.Screen name="Main" component={EquipmentOwnerTabs} options={{ headerShown: false }} />
-      )}
-      {user?.role === 'ADMIN' && (
-        <RootStack.Screen name="Main" component={AdminTabs} options={{ headerShown: false }} />
-      )}
-      {(!user || user?.role === 'MINER') && (
-        <RootStack.Screen name="Main" component={MinerTabs} options={{ headerShown: false }} />
-      )}
-      <RootStack.Screen name="JobDetail" component={JobDetailScreen} options={{ title: 'Job Details' }} />
-      <RootStack.Screen name="TripTracking" component={TripTrackingScreen} options={{ title: 'Live Tracking' }} />
-      <RootStack.Screen name="TripWatch" component={TripWatchScreen} options={{ title: 'Trip View' }} />
-      <RootStack.Screen name="EquipmentDetail" component={EquipmentDetailScreen} options={{ title: 'Equipment' }} />
-      <RootStack.Screen name="AdminDashboard" component={AdminDashboardScreen} options={{ title: 'Admin' }} />
-    </RootStack.Navigator>
-  );
+  if (user?.role === 'HAULER') {
+    return <HaulerTabs />;
+  }
+  if (user?.role === 'EQUIPMENT_OWNER') {
+    return <EquipmentOwnerTabs />;
+  }
+  if (user?.role === 'ADMIN') {
+    return <AdminTabs />;
+  }
+  // Default: MINER
+  return <MinerTabs />;
 }
 
 export default function AppNavigator() {
@@ -148,14 +139,48 @@ export default function AppNavigator() {
 
   return (
     <NavigationContainer>
-      <RootStack.Navigator screenOptions={{ headerShown: false }}>
+      <RootStack.Navigator>
         {isAuthenticated ? (
-          <RootStack.Screen name="Main" component={MainNavigator} />
+          <>
+            <RootStack.Screen
+              name="Main"
+              component={MainScreen}
+              options={{ headerShown: false }}
+            />
+            <RootStack.Screen
+              name="JobDetail"
+              component={JobDetailScreen}
+              options={{ title: 'Job Details' }}
+            />
+            <RootStack.Screen
+              name="TripTracking"
+              component={TripTrackingScreen}
+              options={{ title: 'Live Tracking' }}
+            />
+            <RootStack.Screen
+              name="TripWatch"
+              component={TripWatchScreen}
+              options={{ title: 'Trip View' }}
+            />
+            <RootStack.Screen
+              name="EquipmentDetail"
+              component={EquipmentDetailScreen}
+              options={{ title: 'Equipment' }}
+            />
+            <RootStack.Screen
+              name="AdminDashboard"
+              component={AdminDashboardScreen}
+              options={{ title: 'Admin' }}
+            />
+          </>
         ) : (
-          <RootStack.Screen name="Login" component={AuthNavigator} />
+          <RootStack.Screen
+            name="Login"
+            component={AuthNavigator}
+            options={{ headerShown: false }}
+          />
         )}
       </RootStack.Navigator>
     </NavigationContainer>
   );
 }
-

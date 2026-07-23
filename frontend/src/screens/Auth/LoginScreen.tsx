@@ -89,6 +89,7 @@ export default function LoginScreen({ navigation }: any) {
         >
           <Text style={styles.linkText}>
             Don't have an account? <Text style={styles.linkHighlight}>Register</Text>
+          </Text>
         </TouchableOpacity>
       </View>
     </KeyboardAvoidingView>
