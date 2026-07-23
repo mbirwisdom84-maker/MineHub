@@ -1,0 +1,67 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: minehaul-mongodb
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: minehaul
+    volumes:
+      - mongodb_data:/data/db
+    command: ["--replSet", "rs0"]
+    healthcheck:
+      test: echo "try { rs.status() } catch (err) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}) }" | mongosh --quiet
+      interval: 10s
+      timeout: 10s
+      retries: 5
+
+  minio:
+    image: minio/minio
+    container_name: minehaul-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minehaul
+      MINIO_ROOT_PASSWORD: minehaul123
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: minehaul-backend
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATA_MONGODB_URI: mongodb://mongodb:27017/minehaul
+      JWT_SECRET: MineHaulSecretKey2024ForGhanaSmallScaleMiningLogisticsPlatform
+      BASE_URL: http://localhost:8080
+      UPLOAD_DIR: /app/uploads
+      BACE_API_KEY: bace_mock_key
+      HUBTEL_API_KEY: hubtel_mock_key
+      HUBTEL_API_SECRET: hubtel_mock_secret
+      AT_API_KEY: at_mock_key
+      AT_USERNAME: sandbox
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+volumes:
+  mongodb_data:
+  minio_data:
+  uploads_data:
+

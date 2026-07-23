@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: minehaul-backend
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/minehaul}
+      auto-index-creation: true
+
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+jwt:
+  secret: ${JWT_SECRET:MineHaulSecretKey2024ForGhanaSmallScaleMiningLogisticsPlatform}
+  expiration: 86400000 # 24 hours
+
+app:
+  base-url: ${BASE_URL:http://localhost:8080}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  bace:
+    api-key: ${BACE_API_KEY:bace_mock_key}
+    api-url: ${BACE_API_URL:https://api.bace.io/v1}
+  hubtel:
+    api-key: ${HUBTEL_API_KEY:hubtel_mock_key}
+    api-secret: ${HUBTEL_API_SECRET:hubtel_mock_secret}
+    api-url: ${HUBTEL_API_URL:https://api.hubtel.com/v1}
+  africastalking:
+    api-key: ${AT_API_KEY:at_mock_key}
+    username: ${AT_USERNAME:sandbox}
+    api-url: ${AT_API_URL:https://api.africastalking.com}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+
+logging:
+  level:
+    com.minehaul: DEBUG
+    org.springframework.security: INFO
+
